@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- All student data lives in one localStorage store (`src/lib/study/store.ts`); pages read it with `useApp()` and render a skeleton until `useHydrated()` is true. Why: the user wants no accounts or database, and saved data is unreadable during server render.
+- Plan rules (scheduling, locking, stars, readiness, energy, badges) are pure functions in `src/lib/study/plan.ts`, tested in `src/test/plan.test.ts`. Why: keeps the rules testable without a browser.
+- AI calls go through server functions in `src/lib/ai.functions.ts` using `@lovable.dev/ai-gateway`; they return `{ ok, data | error }` with an Arabic error message. Why: the key stays on the server and screens can show a retry.
+- UI text is Arabic and layout is RTL: use logical classes (`ms-`, `me-`, `start-`, `end-`, `text-start`), never `ml-`/`mr-`/`left-`/`right-`.

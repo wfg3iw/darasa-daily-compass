@@ -1,5 +1,4 @@
 import { createServerFn } from "@tanstack/react-start";
-import type { ResponsesInputItem } from "@lovable.dev/ai-gateway";
 import { z } from "zod";
 
 import { runJson, runText } from "./ai.server";
@@ -195,16 +194,16 @@ export const summarizeMaterial = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data }) => {
-    const content: Extract<ResponsesInputItem, { role?: "user" }>["content"] = [
+    const content = [
       {
-        type: "input_text",
+        type: "input_text" as const,
         text: `دي مذكرة طالب في مادة ${data.subject}. استخرج منها ملاحظات مذاكرة منظمة بالعربية (تعريفات، قواعد، قوانين، أمثلة مهمة) في حدود 600 كلمة، من غير مقدمات.${data.text ? `\n\nنص من الطالب:\n${data.text}` : ""}`,
       },
+      ...data.files.map((f) =>
+        f.kind === "pdf"
+          ? { type: "input_file" as const, filename: f.name, file_data: f.dataUrl }
+          : { type: "input_image" as const, image_url: f.dataUrl, detail: "auto" as const },
+      ),
     ];
-    for (const f of data.files) {
-      if (f.kind === "pdf")
-        content.push({ type: "input_file", filename: f.name, file_data: f.dataUrl });
-      else content.push({ type: "input_image", image_url: f.dataUrl, detail: "auto" });
-    }
-    return runText(TEACHER, [{ role: "user", content }]);
+    return runText(TEACHER, [{ role: "user" as const, content }]);
   });
